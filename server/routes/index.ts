@@ -10,6 +10,7 @@ import checkinsRouter from "./checkins";
 import connectionsRouter from "./connections";
 import alertSubscriptionsRouter from "./alertSubscriptions";
 import invitesRouter from "./invites";
+import usersRouter from "./users";
 
 // Mounts every migrated per-feature router, in the same relative order the monolith
 // registered them in, then falls through to routes-legacy.ts's registerLegacyRoutes()
@@ -34,6 +35,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.use(connectionsRouter);
   app.use(alertSubscriptionsRouter);
   app.use(invitesRouter);
+  app.use(usersRouter);
   app.use(remindersRouter);
 
   return registerLegacyRoutes(httpServer, app);
