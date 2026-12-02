@@ -4,26 +4,32 @@ import { remindersStore } from "./reminders";
 import { privacyStore } from "./privacy";
 import { notificationPreferencesStore } from "./notificationPreferences";
 import { helplinesStore } from "./helplines";
+import { connectionsStore } from "./connections";
 
 export type { IStorage };
 export { normalizeMobile, toE164 } from "../lib/phone";
 
 // `legacyStorage`'s methods live on DatabaseStorage.prototype, not as the instance's own
 // enumerable properties — a plain `{...legacyStorage}` spread would silently drop every
-// one of them. Bind each prototype method to the instance explicitly instead, so the
-// final `storage` object below actually has all of them as own properties, spreadable
-// and overridable by each migrated group in turn.
-function boundLegacyMethods(): Record<string, unknown> {
-  const bound: Record<string, unknown> = {};
+// one of them. Wrap each prototype method instead of binding it to `legacyStorage`:
+// `.bind(legacyStorage)` would permanently freeze `this` to the old PARTIAL instance, so
+// a legacy method calling `this.someMethodThatWasAlreadyMoved(...)` (e.g. getFeedForUser
+// calling this.getConnectionsByUser, now in connections.ts) would throw "not a function"
+// at runtime — confirmed by hitting exactly that error live before this fix. Each wrapper
+// below instead calls the original with `this` = the fully composed `storage` object
+// declared further down, resolved lazily at call time (every request happens long after
+// this module finishes loading, so `storage` is always assigned by then).
+function wrappedLegacyMethods(): Record<string, unknown> {
+  const wrapped: Record<string, unknown> = {};
   const proto = Object.getPrototypeOf(legacyStorage);
   for (const key of Object.getOwnPropertyNames(proto)) {
     if (key === "constructor") continue;
-    const value = (legacyStorage as any)[key];
-    if (typeof value === "function") {
-      bound[key] = value.bind(legacyStorage);
+    const original = (proto as any)[key];
+    if (typeof original === "function") {
+      wrapped[key] = (...args: unknown[]) => original.apply(storage, args);
     }
   }
-  return bound;
+  return wrapped;
 }
 
 // Composes the single `storage` singleton every other server file imports. As each
@@ -31,10 +37,11 @@ function boundLegacyMethods(): Record<string, unknown> {
 // add that group's store to this spread — group stores always take precedence over
 // whatever's still left in legacyStorage, since they're spread after it.
 export const storage: IStorage = {
-  ...boundLegacyMethods(),
+  ...wrappedLegacyMethods(),
   ...alertSubscriptionsStore,
   ...remindersStore,
   ...privacyStore,
   ...notificationPreferencesStore,
   ...helplinesStore,
+  ...connectionsStore,
 } as IStorage;
