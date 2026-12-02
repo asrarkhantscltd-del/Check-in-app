@@ -105,6 +105,7 @@ function warnLegacyAdminPassword(): void {
 // server/storage/index.ts now, not here. Still imported directly below since this
 // file's own DatabaseStorage methods call them internally.
 import { normalizeMobile, toE164 } from "./lib/phone";
+import { generateRandomInviteCode } from "./lib/inviteCode";
 
 export interface IStorage {
   getUser(id: string | undefined): Promise<User | undefined>;
@@ -383,6 +384,8 @@ export class DatabaseStorage {
   declare getCheckInsByUser: IStorage["getCheckInsByUser"];
   declare getCareCount: IStorage["getCareCount"];
   declare getLatestCheckIn: IStorage["getLatestCheckIn"];
+  declare getOrganisation: IStorage["getOrganisation"];
+  declare getOrganisationMembers: IStorage["getOrganisationMembers"];
 
 
   /**
@@ -836,7 +839,7 @@ export class DatabaseStorage {
 
   async createCommunity(data: { name: string; description?: string; organisationId: string; ownerUserId: string; visibilityMode: string }): Promise<Community> {
     const id = randomUUID();
-    const inviteCode = this.generateRandomInviteCode();
+    const inviteCode = generateRandomInviteCode();
     const inviteLinkToken = randomUUID();
     
     const [community] = await db.insert(communities).values({
@@ -876,7 +879,7 @@ export class DatabaseStorage {
   }
 
   async rotateCommunityInvite(communityId: string): Promise<Community | undefined> {
-    const newInviteCode = this.generateRandomInviteCode();
+    const newInviteCode = generateRandomInviteCode();
     const newLinkToken = randomUUID();
     
     const [updated] = await db.update(communities)
@@ -1610,109 +1613,9 @@ export class DatabaseStorage {
   // Cares (likes for check-ins)
   // Care methods moved to server/storage/cares.ts.
 
-  // Organisation management
-  async getOrganisation(id: string): Promise<Organisation | undefined> {
-    const [org] = await db.select().from(organisations).where(eq(organisations.id, id));
-    return org || undefined;
-  }
-
-  async getOrganisationByInviteCode(inviteCode: string): Promise<Organisation | undefined> {
-    const [org] = await db.select().from(organisations).where(eq(organisations.inviteCode, inviteCode));
-    return org || undefined;
-  }
-
-  async getAllOrganisations(): Promise<Organisation[]> {
-    return db.select().from(organisations).orderBy(desc(organisations.createdAt));
-  }
-
-  async createOrganisation(name: string, type: string): Promise<Organisation> {
-    const id = randomUUID();
-    const inviteCode = this.generateRandomInviteCode();
-    
-    const [org] = await db.insert(organisations).values({
-      id,
-      name,
-      type,
-      inviteCode,
-    }).returning();
-    
-    return org;
-  }
-
-  private generateRandomInviteCode(): string {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 8; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return code;
-  }
-
-  async getOrganisationMembers(organisationId: string): Promise<User[]> {
-    return db.select().from(users)
-      .where(eq(users.organisationId, organisationId))
-      .orderBy(users.firstName, users.lastName);
-  }
-
-  async addUserToOrganisation(userId: string, organisationId: string): Promise<User | undefined> {
-    const [updated] = await db.update(users)
-      .set({ organisationId, role: "ORG_MEMBER", updatedAt: new Date() })
-      .where(eq(users.id, userId))
-      .returning();
-    return updated || undefined;
-  }
-
-  async removeUserFromOrganisation(userId: string): Promise<User | undefined> {
-    const [updated] = await db.update(users)
-      .set({ organisationId: null, role: "INDIVIDUAL", updatedAt: new Date() })
-      .where(eq(users.id, userId))
-      .returning();
-    return updated || undefined;
-  }
-
-  async getOrganisationCheckIns(organisationId: string): Promise<CheckIn[]> {
-    const members = await this.getOrganisationMembers(organisationId);
-    const memberIds = members.map(m => m.id);
-    
-    if (memberIds.length === 0) return [];
-    
-    return db.select().from(checkIns)
-      .where(inArray(checkIns.userId, memberIds))
-      .orderBy(desc(checkIns.createdAt));
-  }
-
-  async getOrganisationStats(organisationId: string): Promise<{ 
-    totalMembers: number; 
-    activeMembers: number; 
-    checkInBreakdown: { green: number; amber: number; red: number } 
-  }> {
-    const members = await this.getOrganisationMembers(organisationId);
-    const memberIds = members.map(m => m.id);
-    
-    if (memberIds.length === 0) {
-      return { totalMembers: 0, activeMembers: 0, checkInBreakdown: { green: 0, amber: 0, red: 0 } };
-    }
-    
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    
-    const allCheckIns = await db.select().from(checkIns)
-      .where(inArray(checkIns.userId, memberIds));
-    
-    const recentCheckIns = allCheckIns.filter(c => new Date(c.createdAt) > sevenDaysAgo);
-    const activeMembers = new Set(recentCheckIns.map(c => c.userId)).size;
-    
-    const monthlyCheckIns = allCheckIns.filter(c => new Date(c.createdAt) > thirtyDaysAgo);
-    const greenCount = monthlyCheckIns.filter(c => c.status === "GREEN").length;
-    const amberCount = monthlyCheckIns.filter(c => c.status === "AMBER").length;
-    const redCount = monthlyCheckIns.filter(c => c.status === "RED").length;
-    
-    return {
-      totalMembers: members.length,
-      activeMembers,
-      checkInBreakdown: { green: greenCount, amber: amberCount, red: redCount }
-    };
-  }
+  // Organisation methods moved to server/storage/organisations.ts.
+  // generateRandomInviteCode moved to server/lib/inviteCode.ts (the communities
+  // methods below still call it directly by that name).
 
   async createSmsLog(log: { userId?: string | null; type: string; toNumber: string; message: string; status: string }): Promise<SMSLog> {
     const id = randomUUID();

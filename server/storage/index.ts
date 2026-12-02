@@ -8,6 +8,7 @@ import { connectionsStore } from "./connections";
 import { checkinsStore } from "./checkins";
 import { caresStore } from "./cares";
 import { pendingInvitesStore } from "./pendingInvites";
+import { organisationsStore } from "./organisations";
 
 export type { IStorage };
 export { normalizeMobile, toE164 } from "../lib/phone";
@@ -50,4 +51,5 @@ export const storage: IStorage = {
   ...checkinsStore,
   ...caresStore,
   ...pendingInvitesStore,
+  ...organisationsStore,
 } as IStorage;
