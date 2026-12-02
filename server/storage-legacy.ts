@@ -101,12 +101,10 @@ function warnLegacyAdminPassword(): void {
   );
 }
 
-// Moved to server/lib/phone.ts (unrelated to storage); re-exported here so existing
-// `import { storage, normalizeMobile, toE164 } from "./storage"` call sites keep working
-// until routes.ts itself is split. Also imported directly below since this file's own
-// DatabaseStorage methods call them internally.
+// Moved to server/lib/phone.ts (unrelated to storage); re-exported from
+// server/storage/index.ts now, not here. Still imported directly below since this
+// file's own DatabaseStorage methods call them internally.
 import { normalizeMobile, toE164 } from "./lib/phone";
-export { normalizeMobile, toE164 };
 
 export interface IStorage {
   getUser(id: string | undefined): Promise<User | undefined>;
@@ -358,9 +356,25 @@ export interface IStorage {
   
   // Admin functions
   clearAllUserData(): Promise<{ deletedUsers: number }>;
+
+  // Activity events — pre-existing interface drift, fixed here: both methods already
+  // existed on DatabaseStorage and were called via `storage.createActivityEvent(...)`,
+  // but were never declared on IStorage. This only surfaced once server/storage/index.ts
+  // started typing the composed singleton strictly as IStorage.
+  createActivityEvent(event: {
+    type: string;
+    actorUserId: string;
+    targetUserId: string;
+    relatedUserId?: string;
+    message?: string;
+  }): Promise<ActivityEvent>;
+  getActivityEventsForUser(userId: string, limit?: number): Promise<ActivityEvent[]>;
 }
 
-export class DatabaseStorage implements IStorage {
+// No longer `implements IStorage` — this class is now a deliberately partial
+// remainder as groups get extracted to server/storage/*.ts. The full contract is
+// checked where it matters: the composed `storage` object in server/storage/index.ts.
+export class DatabaseStorage {
   
   /**
    * Makes sure a platform admin account exists, without ever clobbering the
@@ -1263,117 +1277,7 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
-  async getAlertSubscriptionsByTarget(targetUserId: string): Promise<AlertSubscription[]> {
-    return db.select().from(alertSubscriptions)
-      .where(and(
-        eq(alertSubscriptions.targetUserId, targetUserId),
-        eq(alertSubscriptions.active, true)
-      ));
-  }
-
-  async getAlertSubscriptionsBySubscriber(subscriberUserId: string): Promise<AlertSubscription[]> {
-    return db.select().from(alertSubscriptions)
-      .where(eq(alertSubscriptions.subscriberUserId, subscriberUserId));
-  }
-
-  async ensureAlertSubscriptionsForUser(userId: string): Promise<AlertSubscription[]> {
-    // Get all accepted connections for this user
-    const connections = await db.select().from(personalConnections)
-      .where(and(
-        or(
-          eq(personalConnections.userAId, userId),
-          eq(personalConnections.userBId, userId)
-        ),
-        eq(personalConnections.status, "ACCEPTED")
-      ));
-    
-    // Get existing subscriptions for this user
-    const existingSubs = await this.getAlertSubscriptionsBySubscriber(userId);
-    const existingTargetIds = new Set(existingSubs.map(s => s.targetUserId));
-    
-    // Create missing subscriptions (default to active=true)
-    for (const conn of connections) {
-      const targetId = conn.userAId === userId ? conn.userBId : conn.userAId;
-      if (!existingTargetIds.has(targetId)) {
-        await this.createAlertSubscription({
-          subscriberUserId: userId,
-          targetUserId: targetId,
-          channel: "SMS",
-          active: true,
-        });
-      }
-    }
-    
-    // Return all subscriptions (including newly created ones)
-    return this.getAlertSubscriptionsBySubscriber(userId);
-  }
-
-  async createAlertSubscription(insertSub: InsertAlertSubscription): Promise<AlertSubscription> {
-    // Check if subscription already exists (idempotent)
-    const [existing] = await db.select().from(alertSubscriptions)
-      .where(and(
-        eq(alertSubscriptions.subscriberUserId, insertSub.subscriberUserId),
-        eq(alertSubscriptions.targetUserId, insertSub.targetUserId)
-      ));
-    
-    if (existing) {
-      // Update to active if it exists
-      const [updated] = await db.update(alertSubscriptions)
-        .set({ active: insertSub.active ?? true })
-        .where(eq(alertSubscriptions.id, existing.id))
-        .returning();
-      return updated || existing;
-    }
-    
-    const id = randomUUID();
-    const [sub] = await db.insert(alertSubscriptions).values({
-      id,
-      ...insertSub,
-      active: insertSub.active ?? true,
-      channel: insertSub.channel || "SMS",
-      createdAt: new Date(),
-    }).returning();
-    return sub;
-  }
-
-  // Scoped to the subscriber: turning an alert off is safety-critical, so it
-  // must only ever be possible for the person who receives it.
-  async toggleAlertSubscription(id: string, subscriberUserId: string, active: boolean): Promise<AlertSubscription | undefined> {
-    const [sub] = await db.update(alertSubscriptions)
-      .set({ active })
-      .where(and(
-        eq(alertSubscriptions.id, id),
-        eq(alertSubscriptions.subscriberUserId, subscriberUserId),
-      ))
-      .returning();
-    return sub || undefined;
-  }
-
-  async setAlertSubscriptionActive(subscriberId: string, targetUserId: string, active: boolean): Promise<AlertSubscription | undefined> {
-    // First try to update existing subscription
-    const [existing] = await db.select().from(alertSubscriptions)
-      .where(and(
-        eq(alertSubscriptions.subscriberUserId, subscriberId),
-        eq(alertSubscriptions.targetUserId, targetUserId)
-      ));
-    
-    if (existing) {
-      const [updated] = await db.update(alertSubscriptions)
-        .set({ active })
-        .where(eq(alertSubscriptions.id, existing.id))
-        .returning();
-      return updated || undefined;
-    }
-    
-    // If no existing subscription, create one with the specified active state
-    const sub = await this.createAlertSubscription({
-      subscriberUserId: subscriberId,
-      targetUserId: targetUserId,
-      channel: "SMS",
-      active: active,
-    });
-    return sub;
-  }
+  // Alert subscription methods moved to server/storage/alertSubscriptions.ts.
 
   // A user can end up with more than one subscription row (e.g. a leftover
   // trial row plus a Stripe-created one). Pick the primary one deterministically
@@ -1463,34 +1367,7 @@ export class DatabaseStorage implements IStorage {
     return sub || undefined;
   }
 
-  async getReminderPreference(userId: string): Promise<ReminderPreference | undefined> {
-    const [pref] = await db.select().from(reminderPreferences)
-      .where(eq(reminderPreferences.userId, userId));
-    return pref || undefined;
-  }
-
-  async upsertReminderPreference(userId: string, enabled: boolean, time: string): Promise<ReminderPreference> {
-    const existing = await this.getReminderPreference(userId);
-    
-    if (existing) {
-      const [updated] = await db.update(reminderPreferences)
-        .set({ enabled, time })
-        .where(eq(reminderPreferences.id, existing.id))
-        .returning();
-      return updated;
-    } else {
-      const id = randomUUID();
-      const [pref] = await db.insert(reminderPreferences).values({
-        id,
-        userId,
-        enabled,
-        time,
-        channel: "PUSH",
-        createdAt: new Date(),
-      }).returning();
-      return pref;
-    }
-  }
+  // Reminder preference methods moved to server/storage/reminders.ts.
 
   async getPendingInvite(id: string): Promise<PendingInvite | undefined> {
     const [invite] = await db.select().from(pendingInvites).where(eq(pendingInvites.id, id));
@@ -1574,89 +1451,9 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getPrivacySettings(userId: string): Promise<PrivacySettings | undefined> {
-    const [settings] = await db.select().from(privacySettings)
-      .where(eq(privacySettings.userId, userId));
-    return settings || undefined;
-  }
-
-  async upsertPrivacySettings(userId: string, settings: Partial<InsertPrivacySettings>): Promise<PrivacySettings> {
-    const existing = await this.getPrivacySettings(userId);
-    
-    if (existing) {
-      const [updated] = await db.update(privacySettings)
-        .set({
-          shareStatusWithConnections: settings.shareStatusWithConnections ?? existing.shareStatusWithConnections,
-          shareNoteWithConnections: settings.shareNoteWithConnections ?? existing.shareNoteWithConnections,
-          allowAlertSubscriptions: settings.allowAlertSubscriptions ?? existing.allowAlertSubscriptions,
-          showInCommunityFeed: settings.showInCommunityFeed ?? existing.showInCommunityFeed,
-          updatedAt: new Date(),
-        })
-        .where(eq(privacySettings.id, existing.id))
-        .returning();
-      return updated;
-    } else {
-      const id = randomUUID();
-      const now = new Date();
-      const [newSettings] = await db.insert(privacySettings).values({
-        id,
-        userId,
-        shareStatusWithConnections: settings.shareStatusWithConnections ?? true,
-        shareNoteWithConnections: settings.shareNoteWithConnections ?? true,
-        allowAlertSubscriptions: settings.allowAlertSubscriptions ?? true,
-        showInCommunityFeed: settings.showInCommunityFeed ?? true,
-        createdAt: now,
-        updatedAt: now,
-      }).returning();
-      return newSettings;
-    }
-  }
-
-  // V1: User notification preferences (red SMS toggle - default OFF)
-  async getUserNotificationPreferences(userId: string): Promise<{ redSmsEnabled: boolean } | undefined> {
-    const [pref] = await db.select().from(userNotificationPreferences)
-      .where(eq(userNotificationPreferences.userId, userId));
-    if (pref) {
-      return { redSmsEnabled: pref.redSmsEnabled };
-    }
-    return undefined;
-  }
-
-  async upsertUserNotificationPreferences(userId: string, prefs: { redSmsEnabled: boolean }): Promise<{ redSmsEnabled: boolean }> {
-    const existing = await this.getUserNotificationPreferences(userId);
-    
-    if (existing) {
-      const [updated] = await db.update(userNotificationPreferences)
-        .set({ redSmsEnabled: prefs.redSmsEnabled, updatedAt: new Date() })
-        .where(eq(userNotificationPreferences.userId, userId))
-        .returning();
-      return { redSmsEnabled: updated.redSmsEnabled };
-    } else {
-      const id = randomUUID();
-      const now = new Date();
-      const [newPref] = await db.insert(userNotificationPreferences).values({
-        id,
-        userId,
-        redSmsEnabled: prefs.redSmsEnabled,
-        createdAt: now,
-        updatedAt: now,
-      }).returning();
-      return { redSmsEnabled: newPref.redSmsEnabled };
-    }
-  }
-
-  // V1: Helplines (data-driven)
-  async getHelplines(): Promise<{ id: string; name: string; description: string | null; phone: string; url: string | null; sortOrder: number }[]> {
-    const results = await db.select().from(helplines).where(eq(helplines.isActive, true)).orderBy(helplines.sortOrder);
-    return results.map(h => ({
-      id: h.id,
-      name: h.name,
-      description: h.description,
-      phone: h.phone,
-      url: h.url,
-      sortOrder: h.sortOrder,
-    }));
-  }
+  // Privacy settings methods moved to server/storage/privacy.ts.
+  // Notification preference methods moved to server/storage/notificationPreferences.ts.
+  // Helplines methods moved to server/storage/helplines.ts.
 
   async getAllUsers(): Promise<User[]> {
     const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
@@ -2647,7 +2444,8 @@ export class DatabaseStorage implements IStorage {
         channels: "IN_APP",
         dailyTimeGmt: "12:00",
         recipientGroups: "SUBJECT_USER",
-        templateSms: `Hi {name}, don't forget to check in today on Check-In. How are you doing? ${appUrl}/checkin`,
+        // Bug fix: was linking to /checkin, which doesn't exist — the real route is /check-in.
+        templateSms: `Hi {name}, don't forget to check in today on Check-In. How are you doing? ${appUrl}/check-in`,
         templateInappTitle: "Daily Reminder",
         templateInappBody: "Don't forget to check in today. How are you doing?",
       });
@@ -3129,16 +2927,19 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Renamed from `storage` — this is now only the not-yet-migrated remainder of
+// DatabaseStorage, composed into the real `storage` singleton in server/storage/index.ts.
+// Shrinks over the course of the clean-rebuild split until this file is deleted.
+export const legacyStorage = new DatabaseStorage();
 
-storage.ensureAdminUser().catch(err => {
+legacyStorage.ensureAdminUser().catch(err => {
   console.error("[DB] Failed to ensure admin user:", err);
 });
 
-storage.ensureDefaultNotificationRules().catch(err => {
+legacyStorage.ensureDefaultNotificationRules().catch((err: unknown) => {
   console.error("[DB] Failed to ensure notification rules:", err);
 });
 
-storage.initializeDefaultTemplates().catch(err => {
+legacyStorage.initializeDefaultTemplates().catch((err: unknown) => {
   console.error("[DB] Failed to initialize message templates:", err);
 });

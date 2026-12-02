@@ -223,8 +223,10 @@ export async function sendReminderSMS(
 ): Promise<SMSResponse> {
   const appUrl = getAppUrl();
   
-  const fallback = `Hi ${userName}, don't forget to check in today on Check-In. How are you doing? ${appUrl}/checkin`;
-  const content = await getTemplateContent("REMINDER", { userName, appUrl: `${appUrl}/checkin` }, fallback);
+  // Bug fix: this used to link to /checkin, a route that doesn't exist — the real
+  // route is /check-in, so every reminder text sent was opening a not-found page.
+  const fallback = `Hi ${userName}, don't forget to check in today on Check-In. How are you doing? ${appUrl}/check-in`;
+  const content = await getTemplateContent("REMINDER", { userName, appUrl: `${appUrl}/check-in` }, fallback);
   
   return sendSMS(mobile, content, "REMINDER", userId);
 }
