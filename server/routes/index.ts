@@ -1,0 +1,30 @@
+import type { Express } from "express";
+import type { Server } from "http";
+import { registerLegacyRoutes } from "../routes-legacy";
+import { maintenanceGate } from "../middleware/maintenanceGate";
+import { userExistsGate } from "../middleware/userExistsGate";
+import { retiredBillingGate } from "../middleware/retiredBilling";
+import { systemPreGateRouter, systemPostGateRouter } from "./system";
+
+// Mounts every migrated per-feature router, in the same relative order the monolith
+// registered them in, then falls through to routes-legacy.ts's registerLegacyRoutes()
+// for everything not yet split out. As each feature area migrates, its router gets
+// added here and its endpoints get cut out of routes-legacy.ts — see the CCPS-LTD
+// rebuild plan for the full area-by-area order.
+//
+// Registration order matters: the three gates below are global /api middleware that
+// must run before any route they're meant to protect. /api/maintenance-status was
+// originally registered BEFORE these gates (so a deleted-user token still gets a plain
+// reply from it) and /api/health AFTER them — preserved exactly here, not folded into
+// one combined mount point. See server/routes/system.ts for why.
+export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+  app.use(systemPreGateRouter);
+
+  app.use("/api", maintenanceGate);
+  app.use("/api", userExistsGate);
+  app.use("/api", retiredBillingGate);
+
+  app.use(systemPostGateRouter);
+
+  return registerLegacyRoutes(httpServer, app);
+}

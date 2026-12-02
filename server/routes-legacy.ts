@@ -24,95 +24,16 @@ import {
 } from "./export";
 import { getUkTimeZoneAbbreviation, getUkTimeString, isUkSummerTime } from "./time";
 
-function isMaintenanceMode(): boolean {
-  return process.env.MAINTENANCE_MODE === "true";
-}
-
-export async function registerRoutes(
+// Registers every endpoint not yet migrated to server/routes/*. Shrinks over the course
+// of the clean-rebuild split (see server/routes/index.ts) until this file is deleted.
+// The maintenance-status, health, and three global /api gates that used to live at the
+// top of this function have already moved to server/routes/system.ts and
+// server/middleware/{maintenanceGate,userExistsGate,retiredBilling}.ts.
+export async function registerLegacyRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
 
-  app.get("/api/maintenance-status", (_req, res) => {
-    res.json({ maintenance: isMaintenanceMode() });
-  });
-
-  app.use("/api", (req, res, next) => {
-    if (!isMaintenanceMode()) return next();
-
-    const allowedPaths = ["/health", "/maintenance-status", "/stripe/webhook", "/revenuecat/webhook"];
-    const isAllowed = allowedPaths.some(path => req.path === path || req.path.startsWith(path + "/"));
-    if (isAllowed) return next();
-
-    return res.status(503).json({
-      error: "Check-In is currently undergoing scheduled maintenance. Please try again shortly.",
-      code: "MAINTENANCE_MODE"
-    });
-  });
-  
-  // Middleware to validate user still exists (for deleted user detection)
-  app.use("/api", async (req, res, next) => {
-    // Skip validation for public routes (auth, health, etc.)
-    // Note: req.path excludes the mount point, so "/api/auth" becomes "/auth"
-    const publicPaths = [
-      "/health",
-      "/auth",
-      "/helplines",
-      "/invites",
-      "/signup",
-      "/stripe/webhook",
-      "/revenuecat/webhook",
-    ];
-
-    const isPublicPath = publicPaths.some(path => req.path === path || req.path.startsWith(path + "/"));
-
-    if (req.userId && !isPublicPath) {
-      const user = await storage.getUser(req.userId);
-      if (!user) {
-        return res.status(401).json({
-          error: "User not found",
-          code: "USER_DELETED"
-        });
-      }
-    }
-
-    next();
-  });
-  
-  // Web purchasing is retired: subscriptions are sold only via in-app purchase
-  // (RevenueCat) on iOS/Android. These legacy Stripe selling endpoints are
-  // disabled. The Stripe webhook and read-only status endpoint stay live so
-  // existing (grandfathered) Stripe subscribers keep working until they lapse.
-  const RETIRED_BILLING_PATHS = new Set([
-    "/stripe/create-checkout-session",
-    "/billing/validate-discount",
-    "/billing/sponsor/setup-session",
-    "/billing/sponsor/has-payment-method",
-    "/billing/self/checkout-session",
-    "/signup/complete",
-  ]);
-  app.use("/api", (req, res, next) => {
-    if (RETIRED_BILLING_PATHS.has(req.path)) {
-      return res.status(410).json({
-        error: "Subscriptions are now purchased in the Check-In mobile app.",
-        code: "WEB_BILLING_RETIRED",
-      });
-    }
-    next();
-  });
-
-  // Health check endpoint
-  app.get("/api/health", async (_req, res) => {
-    try {
-      // Simple connectivity check — do not leak internal details
-      await storage.getUserByUsername("__healthcheck__");
-      res.json({ status: "ok" });
-    } catch (error: any) {
-      console.error("[HEALTH] Database error:", error);
-      res.status(500).json({ status: "error" });
-    }
-  });
-  
   // Auth routes
   
   // Username availability check
