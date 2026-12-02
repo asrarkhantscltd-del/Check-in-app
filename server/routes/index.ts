@@ -10,6 +10,7 @@ import authRouter from "./auth";
 import familyRouter from "./family";
 import orgRouter from "./org";
 import billingRouter from "./billing";
+import communitiesRouter from "./communities";
 import checkinsRouter from "./checkins";
 import connectionsRouter from "./connections";
 import alertSubscriptionsRouter from "./alertSubscriptions";
@@ -39,6 +40,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.use(checkinsRouter);
   app.use(connectionsRouter);
   app.use(alertSubscriptionsRouter);
+  app.use(communitiesRouter);
   app.use(invitesRouter);
   app.use(usersRouter);
   app.use(billingRouter);
