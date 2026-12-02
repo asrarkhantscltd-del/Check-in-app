@@ -1,0 +1,363 @@
+{
+  "summary": {
+    "total": 70,
+    "passed": 58,
+    "failed": 0,
+    "na": 0,
+    "manual": 12
+  },
+  "timestamp": "2026-01-11T22:46:16.489Z",
+  "note": "Tests use strict assertions - success endpoints require 2xx, error endpoints require expected status",
+  "results": [
+    {
+      "id": "P-1",
+      "status": "PASS",
+      "notes": "Landing page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-2",
+      "status": "PASS",
+      "notes": "Login page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-3",
+      "status": "PASS",
+      "notes": "Register page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-4",
+      "status": "PASS",
+      "notes": "Forgot password page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-5",
+      "status": "PASS",
+      "notes": "Welcome invite page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-6",
+      "status": "PASS",
+      "notes": "Verify page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-7",
+      "status": "PASS",
+      "notes": "Home page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-8",
+      "status": "PASS",
+      "notes": "Check-in page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-9",
+      "status": "PASS",
+      "notes": "Feed page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-10",
+      "status": "PASS",
+      "notes": "Communities page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-11",
+      "status": "PASS",
+      "notes": "Connections page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-12",
+      "status": "PASS",
+      "notes": "Invite page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-13",
+      "status": "PASS",
+      "notes": "Settings page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-14",
+      "status": "PASS",
+      "notes": "Edit Profile page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-15",
+      "status": "PASS",
+      "notes": "Privacy Settings page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-16",
+      "status": "PASS",
+      "notes": "Helplines page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-17",
+      "status": "PASS",
+      "notes": "Help page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-18",
+      "status": "PASS",
+      "notes": "Org Dashboard page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "P-19",
+      "status": "PASS",
+      "notes": "Admin page - HTTP 200, HTML returned"
+    },
+    {
+      "id": "API-1",
+      "status": "PASS",
+      "notes": "GET /api/health - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-2",
+      "status": "PASS",
+      "notes": "POST /api/auth/login (invalid creds returns 401) - correctly returns 401"
+    },
+    {
+      "id": "API-3",
+      "status": "PASS",
+      "notes": "POST /api/auth/register (missing fields returns 400) - correctly returns 400"
+    },
+    {
+      "id": "API-4",
+      "status": "PASS",
+      "notes": "POST /api/auth/forgot-password - HTTP 200"
+    },
+    {
+      "id": "API-5",
+      "status": "PASS",
+      "notes": "GET /api/auth/check-mobile - HTTP 200"
+    },
+    {
+      "id": "API-6",
+      "status": "PASS",
+      "notes": "POST /api/auth/verify (no session returns 404) - correctly returns 404"
+    },
+    {
+      "id": "API-7",
+      "status": "PASS",
+      "notes": "POST /api/auth/resend-code (no session returns 401) - correctly returns 401"
+    },
+    {
+      "id": "API-10",
+      "status": "PASS",
+      "notes": "GET /api/checkins/today - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-11",
+      "status": "PASS",
+      "notes": "GET /api/checkins/:userId - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-12",
+      "status": "PASS",
+      "notes": "POST /api/checkins (create check-in) - HTTP 201"
+    },
+    {
+      "id": "API-13",
+      "status": "PASS",
+      "notes": "GET /api/feed - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-20",
+      "status": "PASS",
+      "notes": "GET /api/connections - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-21",
+      "status": "PASS",
+      "notes": "GET /api/connections/pending - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-22",
+      "status": "PASS",
+      "notes": "GET /api/connections/sent - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-23",
+      "status": "PASS",
+      "notes": "GET /api/alert-subscriptions (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-30",
+      "status": "PASS",
+      "notes": "GET /api/communities (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-31",
+      "status": "PASS",
+      "notes": "POST /api/communities/join (invalid code returns 400) - correctly returns 400"
+    },
+    {
+      "id": "API-40",
+      "status": "PASS",
+      "notes": "POST /api/invites (authenticated) - HTTP 201"
+    },
+    {
+      "id": "API-41",
+      "status": "PASS",
+      "notes": "GET /api/invites/pending - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-42",
+      "status": "PASS",
+      "notes": "GET /api/invites/:inviteId (404 for missing) - correctly returns 404"
+    },
+    {
+      "id": "API-50",
+      "status": "PASS",
+      "notes": "GET /api/notifications (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-51",
+      "status": "PASS",
+      "notes": "GET /api/notifications/unread-count (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-52",
+      "status": "PASS",
+      "notes": "POST mark nonexistent notification (404) - correctly returns 404"
+    },
+    {
+      "id": "API-53",
+      "status": "PASS",
+      "notes": "GET notification-rules (as admin) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-60",
+      "status": "PASS",
+      "notes": "GET /api/subscription - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-61",
+      "status": "PASS",
+      "notes": "GET /api/billing/subscription (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-62",
+      "status": "PASS",
+      "notes": "GET /api/billing/sponsor/has-payment-method (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-63",
+      "status": "MANUAL",
+      "notes": "POST /api/billing/self/checkout-session (requires Stripe)"
+    },
+    {
+      "id": "API-64",
+      "status": "MANUAL",
+      "notes": "POST /api/billing/sponsor/setup-session (requires Stripe)"
+    },
+    {
+      "id": "API-70",
+      "status": "PASS",
+      "notes": "GET /api/users/me (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-71",
+      "status": "PASS",
+      "notes": "GET /api/reminders - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-72",
+      "status": "PASS",
+      "notes": "GET /api/alerts - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-73",
+      "status": "PASS",
+      "notes": "GET /api/privacy (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-74",
+      "status": "PASS",
+      "notes": "GET /api/user/organisation (authenticated) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-80",
+      "status": "PASS",
+      "notes": "GET /api/admin/stats (as admin) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-81",
+      "status": "PASS",
+      "notes": "GET /api/admin/users (as admin) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-82",
+      "status": "PASS",
+      "notes": "GET /api/admin/activity (as admin) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-83",
+      "status": "PASS",
+      "notes": "GET /api/admin/sms-logs (as admin) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-84",
+      "status": "PASS",
+      "notes": "GET /api/admin/organisations (as admin) - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-90",
+      "status": "PASS",
+      "notes": "GET /api/cares/:checkInId - HTTP 200, JSON returned"
+    },
+    {
+      "id": "API-91",
+      "status": "PASS",
+      "notes": "POST /api/cares (404 for nonexistent) - correctly returns 404"
+    },
+    {
+      "id": "M1",
+      "status": "MANUAL",
+      "notes": "Full registration flow with SMS verification"
+    },
+    {
+      "id": "M2",
+      "status": "MANUAL",
+      "notes": "Check-in UI with OK/Not Great/Struggling buttons"
+    },
+    {
+      "id": "M3",
+      "status": "MANUAL",
+      "notes": "Photo upload and HEIC conversion"
+    },
+    {
+      "id": "M4",
+      "status": "MANUAL",
+      "notes": "Care reaction sending notifications"
+    },
+    {
+      "id": "M5",
+      "status": "MANUAL",
+      "notes": "Stripe payment checkout flow"
+    },
+    {
+      "id": "M6",
+      "status": "MANUAL",
+      "notes": "Theme toggle and persistence"
+    },
+    {
+      "id": "M7",
+      "status": "MANUAL",
+      "notes": "PWA installation and offline mode"
+    },
+    {
+      "id": "M8",
+      "status": "MANUAL",
+      "notes": "Responsive design on mobile/tablet"
+    },
+    {
+      "id": "M9",
+      "status": "MANUAL",
+      "notes": "Accessibility audit (color contrast, screen reader)"
+    },
+    {
+      "id": "M10",
+      "status": "MANUAL",
+      "notes": "Background scheduler job execution"
+    }
+  ]
+}

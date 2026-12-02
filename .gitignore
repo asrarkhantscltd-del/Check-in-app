@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+# Replit scratch: pasted screenshots and raw server logs. Not code, and
+# past pasted logs contained real users mobile numbers. Keep it out of git.
+attached_assets
