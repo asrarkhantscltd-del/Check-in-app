@@ -1102,59 +1102,8 @@ export async function registerLegacyRoutes(
   // Connections + /api/invites/:id/accept routes moved to
   // server/routes/connections.ts.
 
-  // Alert subscriptions routes
-  app.get("/api/alert-subscriptions", async (req, res) => {
-    try {
-      const userId = req.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-      const subscriptions = await storage.getAlertSubscriptionsBySubscriber(userId);
-      res.json(subscriptions);
-    } catch (error) {
-      console.error("Get alert subscriptions error:", error);
-      res.status(500).json({ error: "Failed to get alert subscriptions" });
-    }
-  });
-
-  app.post("/api/alert-subscriptions", async (req, res) => {
-    try {
-      const userId = req.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-      
-      const { targetUserId } = req.body;
-      if (!targetUserId) {
-        return res.status(400).json({ error: "Target user ID is required" });
-      }
-      
-      const subscription = await storage.createAlertSubscription({
-        subscriberUserId: userId,
-        targetUserId: String(targetUserId),
-      });
-      res.status(201).json(subscription);
-    } catch (error) {
-      console.error("Create alert subscription error:", error);
-      res.status(500).json({ error: "Failed to create alert subscription" });
-    }
-  });
-
-  app.delete("/api/alert-subscriptions/:targetUserId", async (req, res) => {
-    try {
-      const userId = req.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-      
-      // Set subscription to inactive instead of deleting
-      const subscription = await storage.setAlertSubscriptionActive(userId, req.params.targetUserId, false);
-      res.json({ success: true, subscription });
-    } catch (error) {
-      console.error("Delete alert subscription error:", error);
-      res.status(500).json({ error: "Failed to delete alert subscription" });
-    }
-  });
+  // Alert subscriptions routes moved to server/routes/alertSubscriptions.ts
+  // (includes the connection-check bug fix).
 
   // Communities routes
   app.get("/api/communities", async (req, res) => {

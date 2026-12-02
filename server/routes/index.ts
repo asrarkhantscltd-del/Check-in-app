@@ -7,6 +7,7 @@ import { retiredBillingGate } from "../middleware/retiredBilling";
 import { systemPreGateRouter, systemPostGateRouter } from "./system";
 import remindersRouter from "./reminders";
 import connectionsRouter from "./connections";
+import alertSubscriptionsRouter from "./alertSubscriptions";
 
 // Mounts every migrated per-feature router, in the same relative order the monolith
 // registered them in, then falls through to routes-legacy.ts's registerLegacyRoutes()
@@ -28,6 +29,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   app.use(systemPostGateRouter);
   app.use(connectionsRouter);
+  app.use(alertSubscriptionsRouter);
   app.use(remindersRouter);
 
   return registerLegacyRoutes(httpServer, app);
