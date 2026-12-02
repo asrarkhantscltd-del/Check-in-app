@@ -6,6 +6,7 @@ import { userExistsGate } from "../middleware/userExistsGate";
 import { retiredBillingGate } from "../middleware/retiredBilling";
 import { systemPreGateRouter, systemPostGateRouter } from "./system";
 import remindersRouter from "./reminders";
+import checkinsRouter from "./checkins";
 import connectionsRouter from "./connections";
 import alertSubscriptionsRouter from "./alertSubscriptions";
 
@@ -28,6 +29,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.use("/api", retiredBillingGate);
 
   app.use(systemPostGateRouter);
+  app.use(checkinsRouter);
   app.use(connectionsRouter);
   app.use(alertSubscriptionsRouter);
   app.use(remindersRouter);

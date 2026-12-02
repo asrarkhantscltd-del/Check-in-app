@@ -380,6 +380,9 @@ export class DatabaseStorage {
   // composition before any of these methods actually run. `declare` emits nothing;
   // it only tells the type checker to trust that the method exists at runtime.
   declare getConnectionsByUser: IStorage["getConnectionsByUser"];
+  declare getCheckInsByUser: IStorage["getCheckInsByUser"];
+  declare getCareCount: IStorage["getCareCount"];
+  declare getLatestCheckIn: IStorage["getLatestCheckIn"];
 
 
   /**
@@ -567,77 +570,7 @@ export class DatabaseStorage {
     return user;
   }
 
-  async getCheckIn(id: string): Promise<CheckIn | undefined> {
-    const [checkIn] = await db.select().from(checkIns).where(eq(checkIns.id, id));
-    return checkIn || undefined;
-  }
-
-  async getCheckInsByUser(userId: string): Promise<CheckIn[]> {
-    return db.select().from(checkIns)
-      .where(eq(checkIns.userId, userId))
-      .orderBy(desc(checkIns.createdAt));
-  }
-
-  async getTodayCheckIn(userId: string): Promise<CheckIn | null> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    const [checkIn] = await db.select().from(checkIns)
-      .where(and(
-        eq(checkIns.userId, userId),
-        gte(checkIns.createdAt, today)
-      ))
-      .orderBy(desc(checkIns.createdAt))
-      .limit(1);
-    
-    return checkIn || null;
-  }
-
-  async getTodayCheckInCount(userId: string): Promise<number> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    const result = await db.select({ count: sql<number>`count(*)` })
-      .from(checkIns)
-      .where(and(
-        eq(checkIns.userId, userId),
-        gte(checkIns.createdAt, today)
-      ));
-    
-    return Number(result[0]?.count || 0);
-  }
-
-  async getLatestCheckIn(userId: string): Promise<CheckIn | null> {
-    const [checkIn] = await db.select().from(checkIns)
-      .where(eq(checkIns.userId, userId))
-      .orderBy(desc(checkIns.createdAt))
-      .limit(1);
-    return checkIn || null;
-  }
-
-  async hasUserCheckedInSince(userId: string, sinceDate: Date): Promise<boolean> {
-    const [checkIn] = await db.select().from(checkIns)
-      .where(and(
-        eq(checkIns.userId, userId),
-        gte(checkIns.createdAt, sinceDate)
-      ))
-      .limit(1);
-    return !!checkIn;
-  }
-
-  async createCheckIn(insertCheckIn: InsertCheckIn): Promise<CheckIn> {
-    const id = randomUUID();
-    const [checkIn] = await db.insert(checkIns).values({
-      id,
-      ...insertCheckIn,
-      note: insertCheckIn.note || null,
-      imageUrl: insertCheckIn.imageUrl || null,
-      isAnonymous: insertCheckIn.isAnonymous ?? false,
-      createdAt: new Date(),
-    }).returning();
-    return checkIn;
-  }
-
+  // Check-in methods moved to server/storage/checkins.ts.
   // Connection methods moved to server/storage/connections.ts.
 
   async getFeedForUser(userId: string): Promise<FeedItem[]> {
@@ -1755,46 +1688,7 @@ export class DatabaseStorage {
   }
 
   // Cares (likes for check-ins)
-  async addCare(checkInId: string, userId: string): Promise<void> {
-    const existing = await db.select().from(cares)
-      .where(and(eq(cares.checkInId, checkInId), eq(cares.userId, userId)));
-    
-    if (existing.length === 0) {
-      await db.insert(cares).values({
-        id: randomUUID(),
-        checkInId,
-        userId,
-      });
-    }
-  }
-
-  async removeCare(checkInId: string, userId: string): Promise<void> {
-    await db.delete(cares)
-      .where(and(eq(cares.checkInId, checkInId), eq(cares.userId, userId)));
-  }
-
-  async hasCared(checkInId: string, userId: string): Promise<boolean> {
-    const [existing] = await db.select().from(cares)
-      .where(and(eq(cares.checkInId, checkInId), eq(cares.userId, userId)));
-    return !!existing;
-  }
-
-  async getCareCount(checkInId: string): Promise<number> {
-    const result = await db.select({ count: sql<number>`count(*)` })
-      .from(cares)
-      .where(eq(cares.checkInId, checkInId));
-    return result[0]?.count || 0;
-  }
-
-  async getCaresForCheckIn(checkInId: string): Promise<{ userId: string; createdAt: Date }[]> {
-    const result = await db.select({
-      userId: cares.userId,
-      createdAt: cares.createdAt,
-    }).from(cares)
-      .where(eq(cares.checkInId, checkInId))
-      .orderBy(desc(cares.createdAt));
-    return result;
-  }
+  // Care methods moved to server/storage/cares.ts.
 
   // Organisation management
   async getOrganisation(id: string): Promise<Organisation | undefined> {

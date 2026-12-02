@@ -5,6 +5,8 @@ import { privacyStore } from "./privacy";
 import { notificationPreferencesStore } from "./notificationPreferences";
 import { helplinesStore } from "./helplines";
 import { connectionsStore } from "./connections";
+import { checkinsStore } from "./checkins";
+import { caresStore } from "./cares";
 
 export type { IStorage };
 export { normalizeMobile, toE164 } from "../lib/phone";
@@ -44,4 +46,6 @@ export const storage: IStorage = {
   ...notificationPreferencesStore,
   ...helplinesStore,
   ...connectionsStore,
+  ...checkinsStore,
+  ...caresStore,
 } as IStorage;
