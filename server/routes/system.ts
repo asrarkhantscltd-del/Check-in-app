@@ -16,6 +16,18 @@ systemPreGateRouter.get("/api/maintenance-status", (_req, res) => {
 });
 
 export const systemPostGateRouter = express.Router();
+
+// Public endpoint: Get default theme (no auth required)
+systemPostGateRouter.get("/api/system/default-theme", async (_req, res) => {
+  try {
+    const defaultTheme = await storage.getSystemSetting("default_theme");
+    res.json({ defaultTheme: defaultTheme || "system" });
+  } catch (error) {
+    console.error("Get default theme error:", error);
+    res.json({ defaultTheme: "system" }); // Fallback to system
+  }
+});
+
 systemPostGateRouter.get("/api/health", async (_req, res) => {
   try {
     // Simple connectivity check — do not leak internal details

@@ -178,4 +178,30 @@ router.put("/api/privacy", async (req, res) => {
   }
 });
 
+// Reminder trigger endpoint (for scheduled cron jobs)
+router.post("/api/reminders/trigger", async (req, res) => {
+  try {
+    // This endpoint would be called by a scheduled job
+    // For now, just acknowledge the request
+    // In production, this would iterate through all users with reminders enabled for the current time
+    const { time } = req.body;
+
+    if (!time || !/^\d{2}:\d{2}$/.test(time)) {
+      return res.status(400).json({ error: "Valid time in HH:mm format required" });
+    }
+
+    console.log(`Reminder trigger called for time: ${time}`);
+    // TODO: In production, query users with this reminder time and send SMS
+
+    res.json({
+      success: true,
+      message: `Reminder trigger processed for ${time}`,
+      note: "SMS reminders would be sent to users with this time configured"
+    });
+  } catch (error) {
+    console.error("Reminder trigger error:", error);
+    res.status(500).json({ error: "Failed to process reminder trigger" });
+  }
+});
+
 export default router;

@@ -1,5 +1,5 @@
 import express from "express";
-import { storage } from "../storage";
+import { storage, normalizeMobile } from "../storage";
 import { triggerRedAlert } from "../notifications";
 import { forOrgManager } from "../lib/orgVisibility";
 
@@ -469,6 +469,79 @@ router.post("/api/communities/:id/leave", async (req, res) => {
   } catch (error) {
     console.error("Leave community error:", error);
     res.status(500).json({ error: "Failed to leave community" });
+  }
+});
+
+// Claim manager invite
+router.post("/api/claim-manager/:token", async (req, res) => {
+  try {
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const { token } = req.params;
+    const invite = await storage.getManagerInviteByToken(token);
+
+    if (!invite) {
+      return res.status(404).json({ error: "Invalid or expired manager invite" });
+    }
+
+    if (invite.claimedAt) {
+      return res.status(400).json({ error: "This invite has already been claimed" });
+    }
+
+    // Verify user's mobile matches the invite
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const normalizedUserMobile = normalizeMobile(user.mobile);
+    if (normalizedUserMobile !== invite.mobile) {
+      return res.status(403).json({ error: "This invite was sent to a different mobile number" });
+    }
+
+    const claimed = await storage.claimManagerInvite(token, userId);
+    if (!claimed) {
+      return res.status(500).json({ error: "Failed to claim manager invite" });
+    }
+
+    const community = await storage.getCommunity(invite.communityId);
+    res.json({
+      success: true,
+      message: `You are now a manager of ${community?.name}`,
+      community
+    });
+  } catch (error) {
+    console.error("Claim manager invite error:", error);
+    res.status(500).json({ error: "Failed to claim manager invite" });
+  }
+});
+
+// Get manager invite info (for claim page)
+router.get("/api/claim-manager/:token", async (req, res) => {
+  try {
+    const { token } = req.params;
+    const invite = await storage.getManagerInviteByToken(token);
+
+    if (!invite) {
+      return res.status(404).json({ error: "Invalid or expired manager invite" });
+    }
+
+    if (invite.claimedAt) {
+      return res.status(400).json({ error: "This invite has already been claimed" });
+    }
+
+    const community = await storage.getCommunity(invite.communityId);
+    res.json({
+      communityName: community?.name,
+      communityDescription: community?.description,
+      expiresAt: invite.expiresAt,
+    });
+  } catch (error) {
+    console.error("Get manager invite info error:", error);
+    res.status(500).json({ error: "Failed to get invite info" });
   }
 });
 
