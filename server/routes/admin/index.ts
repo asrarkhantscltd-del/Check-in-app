@@ -11,7 +11,7 @@ import templatesRouter from "./templates";
 // Mounts every admin/* sub-router. Relative order among these doesn't matter —
 // none of their path patterns overlap (core's /:dataset.csv and
 // communities'/:id are on disjoint prefixes) — but kept in the same order the
-// monolith registered them in for easy comparison against routes-legacy.ts.
+// original monolith (server/routes.ts, pre-rebuild) registered them in.
 const router = express.Router();
 
 router.use(coreRouter);

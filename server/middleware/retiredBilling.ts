@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 
-// Moved out of routes-legacy.ts's registerRoutes(), unchanged. Web purchasing is
-// retired: subscriptions are sold only via in-app purchase (RevenueCat) on iOS/Android.
+// Web purchasing is retired: subscriptions are sold only via in-app purchase
+// (RevenueCat) on iOS/Android.
 // These legacy Stripe selling endpoints are disabled. The Stripe webhook and read-only
 // status endpoint stay live so existing (grandfathered) Stripe subscribers keep working
 // until they lapse. A global /api gate, not owned by any single feature area.

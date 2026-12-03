@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import { isMaintenanceMode } from "../lib/maintenance";
 
-// Moved out of routes-legacy.ts's registerRoutes(), unchanged. A global /api gate, not
-// owned by any single feature area — it must mount before every feature router.
+// A global /api gate, not owned by any single feature area — it must mount
+// before every feature router.
 export function maintenanceGate(req: Request, res: Response, next: NextFunction) {
   if (!isMaintenanceMode()) return next();
 

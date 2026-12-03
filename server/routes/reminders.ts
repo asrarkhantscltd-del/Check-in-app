@@ -83,8 +83,8 @@ router.get("/api/helplines", async (req, res) => {
 });
 
 // Alert subscriptions routes (legacy /api/alerts path — distinct from the newer
-// /api/alert-subscriptions resource, still in routes-legacy.ts; both call the same
-// storage/alertSubscriptions.ts methods)
+// /api/alert-subscriptions resource in routes/alertSubscriptions.ts; both call
+// the same storage/alertSubscriptions.ts methods)
 router.get("/api/alerts", requireAuth, async (req, res) => {
   try {
     const userId = req.userId!;

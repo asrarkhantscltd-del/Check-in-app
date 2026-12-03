@@ -1,9 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
 
-// Moved out of routes-legacy.ts's registerRoutes(), unchanged. Detects a deleted-user
-// token (req.userId set by authMiddleware, but the user row no longer exists) and forces
-// re-login — a global /api gate, not owned by any single feature area.
+// Detects a deleted-user token (req.userId set by authMiddleware, but the user
+// row no longer exists) and forces re-login — a global /api gate, not owned by
+// any single feature area.
 const PUBLIC_PATHS = [
   "/health",
   "/auth",
