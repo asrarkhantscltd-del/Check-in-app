@@ -1,4 +1,4 @@
-import { pgTable, text, varchar, date, timestamp, boolean, pgEnum, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, date, timestamp, boolean, pgEnum, integer, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -42,7 +42,10 @@ export const users = pgTable("users", {
   reminderTimeGmt: text("reminder_time_gmt"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // getOrganisationMembers filters every org/community-feed/stats call by this.
+  index("users_organisation_id_idx").on(table.organisationId),
+]);
 
 // Verification codes table (for mobile verification)
 export const verificationCodes = pgTable("verification_codes", {
@@ -51,7 +54,9 @@ export const verificationCodes = pgTable("verification_codes", {
   code: varchar("code", { length: 4 }).notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("verification_codes_mobile_idx").on(table.mobile),
+]);
 
 // Pending registrations - holds registration data until mobile is verified
 // OTP-first flow: Step 1 creates partial data (mobile + names), Step 3 completes with username/password
@@ -73,7 +78,9 @@ export const pendingRegistrations = pgTable("pending_registrations", {
   maxAttempts: integer("max_attempts").notNull().default(5),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   expiresAt: timestamp("expires_at").notNull(), // Full registration expires
-});
+}, (table) => [
+  index("pending_registrations_mobile_idx").on(table.mobile),
+]);
 
 // Check-ins table
 export const checkIns = pgTable("check_ins", {
@@ -85,7 +92,13 @@ export const checkIns = pgTable("check_ins", {
   imageUrl: text("image_url"),
   isAnonymous: boolean("is_anonymous").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // getCheckInsByUser/getTodayCheckIn/getLatestCheckIn/hasUserCheckedInSince all
+  // filter by userId then order by createdAt — the single hottest table in the app.
+  index("check_ins_user_id_idx").on(table.userId),
+  index("check_ins_created_at_idx").on(table.createdAt),
+  index("check_ins_community_id_idx").on(table.communityId),
+]);
 
 // Cares table (like "likes" for check-ins)
 export const cares = pgTable("cares", {
@@ -93,7 +106,11 @@ export const cares = pgTable("cares", {
   checkInId: varchar("check_in_id", { length: 36 }).notNull(),
   userId: varchar("user_id", { length: 36 }).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  // getCareCount/getCaresForCheckIn/hasCared run on every feed card rendered.
+  index("cares_check_in_id_idx").on(table.checkInId),
+  index("cares_user_id_idx").on(table.userId),
+]);
 
 // Privacy settings table
 export const privacySettings = pgTable("privacy_settings", {
@@ -140,7 +157,10 @@ export const communityMemberships = pgTable("community_memberships", {
   removedAt: timestamp("removed_at"),
   removedByUserId: varchar("removed_by_user_id", { length: 36 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("community_memberships_community_id_idx").on(table.communityId),
+  index("community_memberships_user_id_idx").on(table.userId),
+]);
 
 // Manager invites - for SMS-based manager provisioning
 export const managerInvites = pgTable("manager_invites", {
@@ -152,7 +172,9 @@ export const managerInvites = pgTable("manager_invites", {
   claimedAt: timestamp("claimed_at"),
   claimedByUserId: varchar("claimed_by_user_id", { length: 36 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("manager_invites_community_id_idx").on(table.communityId),
+]);
 
 // Personal connections
 export const personalConnections = pgTable("personal_connections", {
@@ -162,7 +184,11 @@ export const personalConnections = pgTable("personal_connections", {
   status: text("status").notNull().default("PENDING"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   acceptedAt: timestamp("accepted_at"), // When connection was accepted - used to filter visible check-ins
-});
+}, (table) => [
+  // Connections are looked up from either side (A or B) on nearly every feed load.
+  index("personal_connections_user_a_id_idx").on(table.userAId),
+  index("personal_connections_user_b_id_idx").on(table.userBId),
+]);
 
 // Alert subscriptions
 export const alertSubscriptions = pgTable("alert_subscriptions", {
@@ -172,7 +198,10 @@ export const alertSubscriptions = pgTable("alert_subscriptions", {
   channel: text("channel").notNull().default("SMS"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("alert_subscriptions_subscriber_user_id_idx").on(table.subscriberUserId),
+  index("alert_subscriptions_target_user_id_idx").on(table.targetUserId),
+]);
 
 // Subscriptions - represents entitlement for a user (regardless of payer)
 export const subscriptions = pgTable("subscriptions", {
@@ -198,7 +227,12 @@ export const subscriptions = pgTable("subscriptions", {
   revenuecatUserId: text("revenuecat_user_id"), // RevenueCat App User ID (== our userId)
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at"),
-});
+}, (table) => [
+  index("subscriptions_beneficiary_user_id_idx").on(table.beneficiaryUserId),
+  index("subscriptions_payer_id_idx").on(table.payerId),
+  index("subscriptions_stripe_subscription_id_idx").on(table.stripeSubscriptionId),
+  index("subscriptions_revenuecat_user_id_idx").on(table.revenuecatUserId),
+]);
 
 // Sponsorship Commitments - created when inviter chooses "I will pay"
 export const sponsorshipCommitments = pgTable("sponsorship_commitments", {
@@ -269,7 +303,10 @@ export const smsLogs = pgTable("sms_logs", {
   messageId: text("message_id"), // SMS Works message ID for tracking
   errorMessage: text("error_message"), // Error details if failed
   sentAt: timestamp("sent_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("sms_logs_user_id_idx").on(table.userId),
+  index("sms_logs_sent_at_idx").on(table.sentAt),
+]);
 
 // SMS Usage tracking for monthly allowances
 export const smsUsage = pgTable("sms_usage", {
@@ -302,7 +339,10 @@ export const activityEvents = pgTable("activity_events", {
   message: text("message"),
   seen: boolean("seen").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("activity_events_target_user_id_idx").on(table.targetUserId),
+  index("activity_events_actor_user_id_idx").on(table.actorUserId),
+]);
 
 // Pending invites (for users not yet registered)
 // V1: 14-day expiry, supports family plan invites
@@ -319,7 +359,11 @@ export const pendingInvites = pgTable("pending_invites", {
   joinedUserId: varchar("joined_user_id", { length: 36 }), // V1: User ID who joined via this invite
   status: text("status").notNull().default("PENDING"), // PENDING, JOINED, EXPIRED
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("pending_invites_inviter_user_id_idx").on(table.inviterUserId),
+  index("pending_invites_target_mobile_e164_idx").on(table.targetMobileE164),
+  index("pending_invites_joined_user_id_idx").on(table.joinedUserId),
+]);
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -618,7 +662,11 @@ export const notificationEvents = pgTable("notification_events", {
   status: text("status").notNull().default("PENDING"),
   processedAt: timestamp("processed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("notification_events_subject_user_id_idx").on(table.subjectUserId),
+  index("notification_events_status_idx").on(table.status),
+  index("notification_events_scheduled_for_idx").on(table.scheduledFor),
+]);
 
 // Notification Deliveries - Individual delivery attempts per recipient per channel
 export const notificationDeliveries = pgTable("notification_deliveries", {
@@ -631,7 +679,10 @@ export const notificationDeliveries = pgTable("notification_deliveries", {
   deliveredAt: timestamp("delivered_at"),
   errorMessage: text("error_message"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("notification_deliveries_event_id_idx").on(table.eventId),
+  index("notification_deliveries_recipient_user_id_idx").on(table.recipientUserId),
+]);
 
 // Scheduled Jobs - For tracking delayed notifications (48h alerts, daily reminders)
 export const scheduledJobs = pgTable("scheduled_jobs", {
@@ -647,7 +698,11 @@ export const scheduledJobs = pgTable("scheduled_jobs", {
   lastError: text("last_error"),
   processedAt: timestamp("processed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("scheduled_jobs_target_user_id_idx").on(table.targetUserId),
+  index("scheduled_jobs_status_idx").on(table.status),
+  index("scheduled_jobs_scheduled_for_idx").on(table.scheduledFor),
+]);
 
 // In-App Notifications - User's notification inbox
 export const inAppNotifications = pgTable("in_app_notifications", {
@@ -662,7 +717,9 @@ export const inAppNotifications = pgTable("in_app_notifications", {
   read: boolean("read").notNull().default(false),
   readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("in_app_notifications_user_id_idx").on(table.userId),
+]);
 
 // Insert schemas for notification system
 export const insertNotificationRuleSchema = createInsertSchema(notificationRules).omit({

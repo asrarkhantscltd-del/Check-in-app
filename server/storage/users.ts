@@ -30,7 +30,7 @@ import {
 } from "@shared/schema";
 import { db } from "../db";
 import { eq, or, and, desc, sql, gte, lt, inArray } from "drizzle-orm";
-import { randomUUID } from "crypto";
+import { randomUUID, randomInt } from "crypto";
 import { normalizeMobile } from "../lib/phone";
 import { getUkStartOfDay, getUkEndOfDay } from "../time";
 import type { IStorage } from "./types";
@@ -289,7 +289,7 @@ export const usersStore = {
       )
     );
 
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
+    const code = randomInt(1000, 10000).toString();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
     const id = randomUUID();
 

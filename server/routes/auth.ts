@@ -7,6 +7,7 @@ import { createToken } from "../auth";
 import { randomInt } from "crypto";
 import { hashPassword, verifyPassword, isHashed } from "../password";
 import { FAMILY_PLAN_MAX_LINKED_USERS, takesFamilySlot } from "../lib/family";
+import { loginLimiter, otpLimiter, passwordResetLimiter } from "../middleware/rateLimit";
 
 const router = express.Router();
 
@@ -53,7 +54,7 @@ router.post("/api/auth/register", (_req, res) => {
 });
 
 // Step 1: Start registration - collect mobile and names, send OTP
-router.post("/api/auth/register/start", async (req, res) => {
+router.post("/api/auth/register/start", otpLimiter, async (req, res) => {
   try {
     const { mobile, firstName, lastName } = req.body;
 
@@ -123,7 +124,7 @@ router.post("/api/auth/register/start", async (req, res) => {
 });
 
 // Step 2: Verify OTP - mark mobile as verified but don't create account yet
-router.post("/api/auth/register/verify-otp", async (req, res) => {
+router.post("/api/auth/register/verify-otp", otpLimiter, async (req, res) => {
   try {
     const { pendingRegistrationId, code } = req.body;
 
@@ -398,7 +399,7 @@ router.post("/api/auth/register/complete", async (req, res) => {
 });
 
 // Verify OTP and complete registration
-router.post("/api/auth/register/verify", async (req, res) => {
+router.post("/api/auth/register/verify", otpLimiter, async (req, res) => {
   try {
     const { pendingRegistrationId, code } = req.body;
 
@@ -539,7 +540,7 @@ router.post("/api/auth/register/verify", async (req, res) => {
 });
 
 // Resend OTP for pending registration
-router.post("/api/auth/register/resend", async (req, res) => {
+router.post("/api/auth/register/resend", otpLimiter, async (req, res) => {
   try {
     const { pendingRegistrationId } = req.body;
 
@@ -582,7 +583,7 @@ router.post("/api/auth/register/resend", async (req, res) => {
 });
 
 // Verification routes
-router.post("/api/auth/verify", async (req, res) => {
+router.post("/api/auth/verify", otpLimiter, async (req, res) => {
   try {
     const userId = req.userId;
     const { code } = req.body;
@@ -619,7 +620,7 @@ router.post("/api/auth/verify", async (req, res) => {
   }
 });
 
-router.post("/api/auth/resend-code", async (req, res) => {
+router.post("/api/auth/resend-code", otpLimiter, async (req, res) => {
   try {
     const userId = req.userId;
 
@@ -654,7 +655,7 @@ router.post("/api/auth/resend-code", async (req, res) => {
   }
 });
 
-router.post("/api/auth/login", async (req, res) => {
+router.post("/api/auth/login", loginLimiter, async (req, res) => {
   try {
     const data = loginSchema.parse(req.body);
 
@@ -722,7 +723,7 @@ router.post("/api/auth/login", async (req, res) => {
 });
 
 // Forgot password - sends temporary password via SMS
-router.post("/api/auth/forgot-password", async (req, res) => {
+router.post("/api/auth/forgot-password", passwordResetLimiter, async (req, res) => {
   try {
     const { mobile } = req.body;
 
@@ -738,11 +739,13 @@ router.post("/api/auth/forgot-password", async (req, res) => {
       return res.json({ sent: true });
     }
 
-    // Generate temporary password (8 characters alphanumeric)
+    // Generate temporary password (8 characters alphanumeric). Uses crypto's
+    // randomInt rather than Math.random(), which is not cryptographically
+    // secure and is predictable enough to brute-force a login credential.
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let tempPassword = '';
     for (let i = 0; i < 8; i++) {
-      tempPassword += chars.charAt(Math.floor(Math.random() * chars.length));
+      tempPassword += chars.charAt(randomInt(0, chars.length));
     }
 
     // Send the text FIRST, and only replace their password if it actually
