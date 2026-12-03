@@ -235,7 +235,7 @@ export default function Communities() {
     <div className="min-h-screen bg-background pb-20">
       <div className="p-6 max-w-md mx-auto space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold" data-testid="text-communities-title">
+          <h1 className="text-2xl font-headline font-bold" data-testid="text-communities-title">
             Communities
           </h1>
         </div>
@@ -243,8 +243,8 @@ export default function Communities() {
         <div className="flex bg-muted rounded-full p-1">
           <button
             className={`flex-1 py-2 px-4 rounded-full text-sm font-medium transition-colors ${
-              activeTab === "personal" 
-                ? "bg-foreground text-background" 
+              activeTab === "personal"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground"
             }`}
             onClick={() => setActiveTab("personal")}
@@ -254,8 +254,8 @@ export default function Communities() {
           </button>
           <button
             className={`flex-1 py-2 px-4 rounded-full text-sm font-medium transition-colors ${
-              activeTab === "employer" 
-                ? "bg-foreground text-background" 
+              activeTab === "employer"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground"
             }`}
             onClick={() => setActiveTab("employer")}

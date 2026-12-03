@@ -108,7 +108,7 @@ export default function LoginPage() {
           <div className="flex justify-center mb-4">
             <Logo size="md" />
           </div>
-          <h1 className="text-2xl font-semibold text-foreground">Welcome back</h1>
+          <h1 className="text-2xl font-headline font-bold text-foreground">Welcome back</h1>
           <p className="text-sm text-muted-foreground mt-2">
             Sign in to check in with your people
           </p>

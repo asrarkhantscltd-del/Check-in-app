@@ -172,13 +172,13 @@ export default function Home() {
       {user && <WelcomePopup hasSeenWelcome={user.hasSeenWelcome ?? false} />}
       <div className="p-6 max-w-md mx-auto space-y-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold" data-testid="text-greeting">
-              {getGreeting()}, {user?.firstName || "there"}
-            </h1>
-            <p className="text-muted-foreground">
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               {format(new Date(), "EEEE, MMMM d")}
             </p>
+            <h1 className="text-2xl font-headline font-bold truncate" data-testid="text-greeting">
+              {getGreeting()}, {user?.firstName || "there"}
+            </h1>
           </div>
           <NotificationInbox />
         </div>
@@ -254,98 +254,136 @@ export default function Home() {
           </Card>
         )}
 
-        <Card data-testid="card-today-status">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-medium">Today's Check-In</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <div
+          className="relative overflow-hidden rounded-2xl p-6 shadow-sm bg-gradient-to-br from-card via-card to-secondary"
+          data-testid="card-today-status"
+        >
+          <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
+          <div className="relative flex flex-col gap-4">
             {isLoading ? (
-              <div className="h-16 animate-pulse bg-muted rounded-md" />
+              <div className="h-16 animate-pulse bg-muted rounded-xl" />
             ) : todayCheckIn ? (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <StatusBadge status={todayCheckIn.status as CheckInStatus} size="lg" />
-                  <div>
-                    <p className="font-medium">
-                      {todayCheckIn.status === "GREEN" && "Great"}
-                      {todayCheckIn.status === "AMBER" && "OK"}
-                      {todayCheckIn.status === "RED" && "Need Support"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {format(new Date(todayCheckIn.createdAt), "h:mm a")}
-                    </p>
+              <>
+                <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                  Today's check-in
+                </span>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <StatusBadge status={todayCheckIn.status as CheckInStatus} size="lg" />
+                    <div className="min-w-0">
+                      <p className="font-headline font-bold truncate">
+                        {todayCheckIn.status === "GREEN" && "Doing well"}
+                        {todayCheckIn.status === "AMBER" && "Struggling a bit"}
+                        {todayCheckIn.status === "RED" && "Need support"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {format(new Date(todayCheckIn.createdAt), "h:mm a")}
+                      </p>
+                    </div>
                   </div>
+                  <Link href="/check-in">
+                    <Button variant="secondary" size="sm" className="shrink-0" data-testid="button-update-checkin">
+                      Check in again
+                    </Button>
+                  </Link>
                 </div>
-                <Link href="/check-in">
-                  <Button variant="ghost" size="sm" data-testid="button-update-checkin">
-                    Check in again
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                  Daily check-in
+                </span>
+                <div className="space-y-1">
+                  <h2 className="text-xl font-headline font-bold leading-snug">How are you feeling today?</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Take a quick moment to check in and let the people who care about you know.
+                  </p>
+                </div>
+                <Link href="/check-in" className="w-full">
+                  <Button
+                    className="w-full py-6 rounded-xl font-headline font-bold text-base gap-2"
+                    data-testid="button-checkin-now"
+                  >
+                    <CircleCheck className="w-5 h-5" />
+                    Check in today
                   </Button>
                 </Link>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                <p className="text-muted-foreground">You haven't checked in today</p>
-                <Link href="/check-in">
-                  <Button className="w-full" data-testid="button-checkin-now">Check In Now</Button>
-                </Link>
-              </div>
+              </>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-base font-headline font-bold px-1">Quick mood check</h3>
           <Link href="/check-in">
-            <Card className="hover-elevate cursor-pointer" data-testid="card-quick-checkin">
-              <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-2">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <CircleCheck className="w-6 h-6 text-primary" />
+            <div
+              className="group flex items-center justify-between p-4 rounded-2xl bg-card border border-card-border hover-elevate cursor-pointer"
+              data-testid="card-quick-checkin"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-checkin-green/15 text-checkin-green">
+                  <CircleCheck className="w-6 h-6" />
                 </div>
-                <span className="text-sm font-medium">Check In</span>
-              </CardContent>
-            </Card>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-base font-headline font-bold">Doing well</span>
+                  <span className="text-xs text-muted-foreground truncate">Feeling energized, calm, or positive</span>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+            </div>
           </Link>
 
           <Link href="/feed">
-            <Card className="hover-elevate cursor-pointer" data-testid="card-quick-feed">
-              <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-2">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Users className="w-6 h-6 text-primary" />
+            <div
+              className="group flex items-center justify-between p-4 rounded-2xl bg-card border border-card-border hover-elevate cursor-pointer"
+              data-testid="card-quick-feed"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-primary/10 text-primary">
+                  <Users className="w-6 h-6" />
                 </div>
-                <span className="text-sm font-medium">Feed</span>
-              </CardContent>
-            </Card>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-base font-headline font-bold">See the feed</span>
+                  <span className="text-xs text-muted-foreground truncate">Check in on your connections</span>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+            </div>
           </Link>
 
           <Link href="/helplines">
-            <Card className="hover-elevate cursor-pointer" data-testid="card-quick-helplines">
-              <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-2">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Phone className="w-6 h-6 text-primary" />
+            <div
+              className="group flex items-center justify-between p-4 rounded-2xl bg-card border border-card-border hover-elevate cursor-pointer"
+              data-testid="card-quick-helplines"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-checkin-red/15 text-checkin-red">
+                  <Phone className="w-6 h-6" />
                 </div>
-                <span className="text-sm font-medium">Helplines</span>
-              </CardContent>
-            </Card>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-base font-headline font-bold">Need support</span>
+                  <span className="text-xs text-muted-foreground truncate">Helplines, any time you need them</span>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+            </div>
           </Link>
         </div>
 
-        <Card data-testid="card-connections-summary">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-medium">Your Connections</CardTitle>
-              <Link href="/feed">
-                <Button variant="ghost" size="sm" className="gap-1" data-testid="button-view-all">
-                  View all
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground text-sm">
-              Stay connected with your trusted friends and family. See how they're doing in the Feed.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl bg-card border border-card-border p-4" data-testid="card-connections-summary">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-base font-headline font-bold">Your connections</h3>
+            <Link href="/feed">
+              <Button variant="ghost" size="sm" className="gap-1" data-testid="button-view-all">
+                View all
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            Stay connected with your trusted friends and family. See how they're doing in the Feed.
+          </p>
+        </div>
       </div>
 
     </div>

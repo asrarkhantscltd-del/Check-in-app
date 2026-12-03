@@ -263,7 +263,7 @@ export default function RegisterPage() {
             <Logo size="md" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Create your account on the web</h1>
+            <h1 className="text-2xl font-headline font-bold text-foreground">Create your account on the web</h1>
             <p className="text-sm text-muted-foreground mt-2">
               To create a new account, please visit our website. Once registered, you can sign in here.
             </p>
@@ -729,7 +729,7 @@ export default function RegisterPage() {
                 <div className="flex justify-center mb-4">
                   <Logo size="sm" />
                 </div>
-                <h1 className="text-2xl font-semibold text-foreground">Create your account</h1>
+                <h1 className="text-2xl font-headline font-bold text-foreground">Create your account</h1>
                 <p className="text-sm text-muted-foreground mt-2">
                   We'll verify your mobile number first
                 </p>
@@ -863,7 +863,7 @@ export default function RegisterPage() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-semibold text-foreground">Verify your mobile</h1>
+                <h1 className="text-2xl font-headline font-bold text-foreground">Verify your mobile</h1>
                 <p className="text-sm text-muted-foreground mt-2">
                   We sent a 6-digit code to <span className="font-medium">{registeredMobile}</span>
                 </p>
@@ -962,7 +962,7 @@ export default function RegisterPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-semibold text-foreground">Complete your profile</h1>
+                <h1 className="text-2xl font-headline font-bold text-foreground">Complete your profile</h1>
                 <p className="text-sm text-muted-foreground mt-2">
                   A few more details about you
                 </p>
@@ -1178,7 +1178,7 @@ export default function RegisterPage() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-semibold text-foreground">Secure your account</h1>
+                <h1 className="text-2xl font-headline font-bold text-foreground">Secure your account</h1>
                 <p className="text-sm text-muted-foreground mt-2">
                   Create a password to protect your check-ins
                 </p>

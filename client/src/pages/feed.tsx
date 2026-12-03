@@ -68,16 +68,16 @@ export default function FeedPage() {
             </Link>
           </div>
         </div>
-        <h1 className="text-2xl font-semibold text-foreground mb-4">Community Feed</h1>
+        <h1 className="text-2xl font-headline font-bold text-foreground mb-4">Feed</h1>
 
-        <div className="flex gap-1 mb-6 overflow-x-auto">
+        <div className="flex gap-2 mb-6 overflow-x-auto">
           {filterButtons.map((btn) => (
             <Button
               key={btn.value}
               variant={filter === btn.value ? "default" : "outline"}
               size="sm"
               onClick={() => setFilter(btn.value)}
-              className="gap-1 text-xs whitespace-nowrap flex-shrink-0"
+              className="gap-1.5 text-xs whitespace-nowrap flex-shrink-0 rounded-full"
               data-testid={`button-filter-${btn.value.toLowerCase()}`}
             >
               {btn.color && (

@@ -307,7 +307,7 @@ export default function InvitePage() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
         </Link>
-        <h1 className="text-xl font-semibold text-foreground">Invite someone</h1>
+        <h1 className="text-xl font-headline font-bold text-foreground">Invite someone</h1>
       </div>
 
       <div className="flex-1 max-w-sm mx-auto w-full">

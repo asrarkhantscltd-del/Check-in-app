@@ -100,7 +100,7 @@ export default function PrivacySettingsPage() {
             <ChevronLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Privacy Settings</h1>
+            <h1 className="text-2xl font-headline font-bold text-foreground">Privacy Settings</h1>
             <p className="text-sm text-muted-foreground">Control who can see your check-ins</p>
           </div>
         </div>

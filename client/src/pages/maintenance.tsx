@@ -10,7 +10,7 @@ export default function MaintenancePage() {
             <Wrench className="w-8 h-8 text-muted-foreground" />
           </div>
         </div>
-        <h1 className="text-2xl font-semibold text-foreground mb-3" data-testid="text-maintenance-title">
+        <h1 className="text-2xl font-headline font-bold text-foreground mb-3" data-testid="text-maintenance-title">
           We'll be back soon
         </h1>
         <p className="text-muted-foreground mb-4" data-testid="text-maintenance-message">

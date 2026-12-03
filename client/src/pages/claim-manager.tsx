@@ -64,7 +64,7 @@ export default function ClaimManagerPage() {
           <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground mb-2">Invitation not found</h1>
+          <h1 className="text-xl font-headline font-bold text-foreground mb-2">Invitation not found</h1>
           <p className="text-muted-foreground mb-6">
             This manager invite may have expired or already been claimed. Ask whoever sent it for a
             new one.
@@ -84,7 +84,7 @@ export default function ClaimManagerPage() {
           <div className="flex justify-center mb-6">
             <Logo size="sm" />
           </div>
-          <h1 className="text-2xl font-semibold text-foreground mb-2">Manage a community</h1>
+          <h1 className="text-2xl font-headline font-bold text-foreground mb-2">Manage a community</h1>
           <p className="text-muted-foreground">
             You've been asked to help run {invite.communityName ?? "a community"} on Check-In
           </p>
@@ -93,7 +93,7 @@ export default function ClaimManagerPage() {
         <Card className="w-full mb-8">
           <CardContent className="pt-6">
             <div className="flex flex-col items-center text-center">
-              <h2 className="text-lg font-semibold text-foreground mb-1">
+              <h2 className="text-lg font-headline font-bold text-foreground mb-1">
                 {invite.communityName ?? "Community"}
               </h2>
               {invite.communityDescription && (

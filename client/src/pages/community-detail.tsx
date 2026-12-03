@@ -238,7 +238,7 @@ export default function CommunityDetail() {
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-md mx-auto text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-          <h2 className="text-xl font-semibold mb-2">Community not found</h2>
+          <h2 className="text-xl font-headline font-bold mb-2">Community not found</h2>
           <p className="text-muted-foreground mb-4">
             You may not have access to this community.
           </p>
@@ -263,7 +263,7 @@ export default function CommunityDetail() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-xl font-semibold" data-testid="text-community-name">
+            <h1 className="text-xl font-headline font-bold" data-testid="text-community-name">
               {community.name}
             </h1>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -303,7 +303,7 @@ export default function CommunityDetail() {
           <button
             className={`flex-1 py-2 px-4 rounded-full text-sm font-medium transition-colors ${
               activeTab === "feed" 
-                ? "bg-foreground text-background" 
+                ? "bg-primary text-primary-foreground" 
                 : "text-muted-foreground"
             }`}
             onClick={() => setActiveTab("feed")}
@@ -315,7 +315,7 @@ export default function CommunityDetail() {
             <button
               className={`flex-1 py-2 px-4 rounded-full text-sm font-medium transition-colors ${
                 activeTab === "members" 
-                  ? "bg-foreground text-background" 
+                  ? "bg-primary text-primary-foreground" 
                   : "text-muted-foreground"
               }`}
               onClick={() => setActiveTab("members")}
@@ -328,7 +328,7 @@ export default function CommunityDetail() {
             <button
               className={`flex-1 py-2 px-4 rounded-full text-sm font-medium transition-colors ${
                 activeTab === "settings" 
-                  ? "bg-foreground text-background" 
+                  ? "bg-primary text-primary-foreground" 
                   : "text-muted-foreground"
               }`}
               onClick={() => setActiveTab("settings")}

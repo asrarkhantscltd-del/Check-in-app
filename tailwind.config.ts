@@ -6,9 +6,9 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: ".5625rem", /* 9px */
-        md: ".375rem", /* 6px */
-        sm: ".1875rem", /* 3px */
+        lg: "var(--radius)", /* .9rem / 14.4px — friendlier, rounder cards */
+        md: ".625rem", /* 10px */
+        sm: ".375rem", /* 6px */
       },
       colors: {
         // Flat / base colors (regular buttons)
@@ -92,6 +92,7 @@ export default {
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
+        headline: ["var(--font-headline)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },

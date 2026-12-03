@@ -115,7 +115,7 @@ export default function RoleSelection() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-2xl font-semibold">Welcome back, {user.firstName}!</h1>
+          <h1 className="text-2xl font-headline font-bold">Welcome back, {user.firstName}!</h1>
           <p className="text-muted-foreground">
             {getManagerDescription()}
           </p>

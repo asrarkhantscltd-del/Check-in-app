@@ -120,7 +120,7 @@ export default function HelplinesPage() {
           <Logo size="sm" />
         </div>
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-foreground mb-2">Support & Helplines</h1>
+          <h1 className="text-2xl font-headline font-bold text-foreground mb-2">Support & Helplines</h1>
           <p className="text-sm text-muted-foreground">
             Professional support is always available. Tap to call.
           </p>

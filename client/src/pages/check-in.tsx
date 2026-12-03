@@ -134,7 +134,7 @@ export default function CheckInPage() {
         <div className="max-w-md mx-auto px-4">
           <div className="mb-8">
             <p className="text-sm text-muted-foreground">{today}</p>
-            <h1 className="text-2xl font-semibold text-foreground">How are you today?</h1>
+            <h1 className="text-2xl font-headline font-bold text-foreground">How are you today?</h1>
           </div>
           <CheckInSkeleton />
         </div>
@@ -161,13 +161,13 @@ export default function CheckInPage() {
           </Link>
         </div>
         <div className="mb-6">
-          <p className="text-sm text-muted-foreground">{today}</p>
-          <h1 className="text-2xl font-semibold text-foreground">
-            How are you today?
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{today}</p>
+          <h1 className="text-2xl font-headline font-bold text-foreground">
+            How are you feeling today?
           </h1>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
             {/* V1 Status labels and icons (spec sections 6.4, 6.5) */}
             <CheckInButton
               status="GREEN"
@@ -284,11 +284,11 @@ export default function CheckInPage() {
           <div className="mt-8">
             <div className="flex items-center gap-2 mb-4">
               <History className="w-5 h-5 text-muted-foreground" />
-              <h2 className="text-lg font-semibold text-foreground">Your History</h2>
+              <h2 className="text-lg font-headline font-bold text-foreground">Your history</h2>
             </div>
             <div className="space-y-2">
               {checkInHistory.slice(0, 10).map((checkIn) => (
-                <Card key={checkIn.id} className="p-3" data-testid={`checkin-history-${checkIn.id}`}>
+                <Card key={checkIn.id} className="p-3 rounded-2xl" data-testid={`checkin-history-${checkIn.id}`}>
                   <div className="flex items-center gap-3">
                     <StatusBadge status={checkIn.status as CheckInStatus} size="sm" />
                     <div className="flex-1 min-w-0">

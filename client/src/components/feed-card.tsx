@@ -71,7 +71,7 @@ export function FeedCard({ item, onClick }: FeedCardProps) {
   if (activityEvent) {
     return (
       <Card
-        className="p-4 bg-primary/5 border-primary/20"
+        className="p-4 rounded-2xl bg-primary/5 border-primary/20"
         data-testid={`feed-activity-${activityEvent.id}`}
       >
         <div className="flex items-center gap-4">
@@ -100,7 +100,7 @@ export function FeedCard({ item, onClick }: FeedCardProps) {
   return (
     <Card
       className={cn(
-        "p-4 hover-elevate active-elevate-2 cursor-pointer transition-transform",
+        "p-4 rounded-2xl hover-elevate active-elevate-2 cursor-pointer transition-transform",
         onClick && "cursor-pointer"
       )}
       onClick={onClick}
@@ -128,7 +128,7 @@ export function FeedCard({ item, onClick }: FeedCardProps) {
               time were too wide, so the time wrapped onto its own line and left
               a gap that your own cards never had. */}
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-foreground truncate">{fullName}</h3>
+            <h3 className="font-headline font-bold text-foreground truncate">{fullName}</h3>
             {!isOwnCheckIn && user.mobile && (
               <>
                 <Button

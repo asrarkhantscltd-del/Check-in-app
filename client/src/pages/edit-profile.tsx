@@ -72,7 +72,7 @@ export default function EditProfilePage() {
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <h1 className="text-xl font-semibold">Edit Profile</h1>
+            <h1 className="text-xl font-headline font-bold">Edit Profile</h1>
           </div>
         </div>
 

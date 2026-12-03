@@ -131,7 +131,7 @@ export default function JoinFamilyPage() {
           <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground mb-2">Invitation not found</h1>
+          <h1 className="text-xl font-headline font-bold text-foreground mb-2">Invitation not found</h1>
           <p className="text-muted-foreground mb-6">
             This invitation may have expired or already been used. Ask them to send you a new one.
           </p>
@@ -148,7 +148,7 @@ export default function JoinFamilyPage() {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
         <div className="text-center max-w-sm">
-          <h1 className="text-xl font-semibold text-foreground mb-2">This isn't a family plan invite</h1>
+          <h1 className="text-xl font-headline font-bold text-foreground mb-2">This isn't a family plan invite</h1>
           <p className="text-muted-foreground mb-6">
             {invite.inviter.firstName} invited you to connect on Check-In rather than join their plan.
           </p>
@@ -173,7 +173,7 @@ export default function JoinFamilyPage() {
           <div className="flex justify-center mb-6">
             <Logo size="sm" />
           </div>
-          <h1 className="text-2xl font-semibold text-foreground mb-2">Join the family plan</h1>
+          <h1 className="text-2xl font-headline font-bold text-foreground mb-2">Join the family plan</h1>
           <p className="text-muted-foreground">
             {invite.inviter.firstName} wants to cover your Check-In subscription
           </p>
@@ -187,7 +187,7 @@ export default function JoinFamilyPage() {
                 <AvatarFallback className="text-xl bg-primary/10 text-primary">{initials}</AvatarFallback>
               </Avatar>
 
-              <h2 className="text-lg font-semibold text-foreground mb-1">{inviterFullName}</h2>
+              <h2 className="text-lg font-headline font-bold text-foreground mb-1">{inviterFullName}</h2>
               <p className="text-sm text-muted-foreground mb-4">has invited you onto their family plan</p>
 
               <div className="bg-muted/50 rounded-lg p-4 w-full">

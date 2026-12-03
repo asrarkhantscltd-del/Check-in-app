@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           </p>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">1. Introduction</h2>
+            <h2 className="text-lg font-headline font-bold">1. Introduction</h2>
             <p className="text-foreground/80">
               Welcome to Check-In. We respect your privacy and are committed to protecting your personal data. 
               This privacy policy explains how we collect, use, and safeguard your information when you use our 
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">2. Information We Collect</h2>
+            <h2 className="text-lg font-headline font-bold">2. Information We Collect</h2>
             <p className="text-foreground/80">
               We collect information you provide directly to us, including:
             </p>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">3. How We Use Your Information</h2>
+            <h2 className="text-lg font-headline font-bold">3. How We Use Your Information</h2>
             <p className="text-foreground/80">
               We use your information to:
             </p>
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">4. Information Sharing</h2>
+            <h2 className="text-lg font-headline font-bold">4. Information Sharing</h2>
             <p className="text-foreground/80">
               Your check-in status is only shared with connections you explicitly approve. We do not sell 
               your personal information to third parties. We may share information with service providers 
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">5. Data Security</h2>
+            <h2 className="text-lg font-headline font-bold">5. Data Security</h2>
             <p className="text-foreground/80">
               We implement appropriate technical and organisational measures to protect your personal data 
               against unauthorised access, alteration, disclosure, or destruction.
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">6. Your Rights</h2>
+            <h2 className="text-lg font-headline font-bold">6. Your Rights</h2>
             <p className="text-foreground/80">
               You have the right to:
             </p>
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">7. Data Retention</h2>
+            <h2 className="text-lg font-headline font-bold">7. Data Retention</h2>
             <p className="text-foreground/80">
               We retain your personal data for as long as your account is active or as needed to provide 
               you services. You can delete your account at any time through the Settings page, which will 
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">8. Children's Privacy</h2>
+            <h2 className="text-lg font-headline font-bold">8. Children's Privacy</h2>
             <p className="text-foreground/80">
               Check-In is intended for users aged 18 and over. We do not knowingly collect personal 
               information from children under 18.
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">9. Changes to This Policy</h2>
+            <h2 className="text-lg font-headline font-bold">9. Changes to This Policy</h2>
             <p className="text-foreground/80">
               We may update this privacy policy from time to time. We will notify you of any changes by 
               posting the new policy on this page and updating the "Last updated" date.
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">10. Contact Us</h2>
+            <h2 className="text-lg font-headline font-bold">10. Contact Us</h2>
             <p className="text-foreground/80">
               If you have any questions about this privacy policy or our data practices, please contact 
               us at privacy@check-inapp.com.

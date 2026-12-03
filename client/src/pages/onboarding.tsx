@@ -77,7 +77,7 @@ export default function OnboardingPage() {
           <Icon className="w-12 h-12 text-primary" />
         </div>
         
-        <h1 className="text-2xl font-semibold text-foreground mb-4">
+        <h1 className="text-2xl font-headline font-bold text-foreground mb-4">
           {slide.title}
         </h1>
         

@@ -33,7 +33,7 @@ export default function ChoosePlanPage() {
             <div className="flex justify-center mb-6">
               <Logo size="md" />
             </div>
-            <h1 className="text-2xl font-semibold text-foreground mb-2">
+            <h1 className="text-2xl font-headline font-bold text-foreground mb-2">
               {isInactive ? "Your plan is no longer active" : "Subscribe in the app"}
             </h1>
             <p className="text-muted-foreground">
@@ -161,7 +161,7 @@ function NativeChoosePlan({
           <div className="flex justify-center mb-6">
             <Logo size="md" />
           </div>
-          <h1 className="text-2xl font-semibold text-foreground mb-2">
+          <h1 className="text-2xl font-headline font-bold text-foreground mb-2">
             {isInactive ? "Your plan is no longer active" : "Choose your plan"}
           </h1>
           <p className="text-muted-foreground">

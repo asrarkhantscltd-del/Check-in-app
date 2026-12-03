@@ -244,7 +244,7 @@ export default function ConnectionsPage() {
             </Link>
           </div>
         </div>
-        <h1 className="text-2xl font-semibold text-foreground mb-4">My Connections</h1>
+        <h1 className="text-2xl font-headline font-bold text-foreground mb-4">My Connections</h1>
 
       <div className="space-y-4">
         {pendingConnections.length > 0 && (

@@ -69,7 +69,7 @@ export default function WelcomeInvitePage() {
             <Logo size="md" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Accept your invitation on the web</h1>
+            <h1 className="text-2xl font-headline font-bold text-foreground">Accept your invitation on the web</h1>
             <p className="text-sm text-muted-foreground mt-2">
               To accept this invitation and create your account, please visit our website.
             </p>
@@ -116,7 +116,7 @@ export default function WelcomeInvitePage() {
           <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
             <UserPlus className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground mb-2">
+          <h1 className="text-xl font-headline font-bold text-foreground mb-2">
             Invitation Not Found
           </h1>
           <p className="text-muted-foreground mb-6">
@@ -140,7 +140,7 @@ export default function WelcomeInvitePage() {
           <div className="flex justify-center mb-6">
             <Logo size="sm" />
           </div>
-          <h1 className="text-2xl font-semibold text-foreground mb-2">
+          <h1 className="text-2xl font-headline font-bold text-foreground mb-2">
             You're Invited!
           </h1>
           <p className="text-muted-foreground">
@@ -158,7 +158,7 @@ export default function WelcomeInvitePage() {
                 </AvatarFallback>
               </Avatar>
               
-              <h2 className="text-lg font-semibold text-foreground mb-1">
+              <h2 className="text-lg font-headline font-bold text-foreground mb-1">
                 {inviterFullName}
               </h2>
               <p className="text-sm text-muted-foreground mb-4">

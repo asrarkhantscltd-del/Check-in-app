@@ -469,7 +469,7 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between mb-4">
           <Logo size="sm" />
         </div>
-        <h1 className="text-2xl font-semibold text-foreground mb-6">Settings</h1>
+        <h1 className="text-2xl font-headline font-bold text-foreground mb-6">Settings</h1>
 
         <Card className="p-4 mb-6">
           <div className="flex items-center gap-4">

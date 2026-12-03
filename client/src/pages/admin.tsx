@@ -1541,7 +1541,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-50 bg-background border-b">
         <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-lg font-semibold text-foreground">Check-In Admin</h1>
+            <h1 className="text-lg font-headline font-bold text-foreground">Check-In Admin</h1>
             <p className="text-xs text-muted-foreground">Dashboard</p>
           </div>
           <Button variant="ghost" size="icon" onClick={handleLogout} data-testid="button-admin-logout">
